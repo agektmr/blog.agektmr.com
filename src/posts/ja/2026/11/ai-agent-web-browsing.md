@@ -4,7 +4,6 @@ lang: ja
 title: AI エージェントはあなたのウェブサイトをどう読み、どう操作しているのか
 description: API や MCP サーバーがなくても、AI エージェントは人間向けのウェブサイトに直接アクセスしています。URL 取得と Markdown 変換、ヘッドレスブラウザ、browser use、WebMCP まで公開ウェブ領域の 4 つの仕組みと開発者が今日からできる対策を解説します。
 date: 2026-11-30
-updated: 2026-11-30
 organic: 50
 image:
   feature: /2026/ai-agent-web-browsing-featured.jpg
@@ -21,10 +20,10 @@ AI エージェントは今、検索結果のリンクを要約して返すだ�
 
 <!-- excerpt -->
 
-- **URL の直接取得と Markdown 変換** ：`robots.txt` を参照しつつ HTTP `GET` で HTML や Markdown を取得します。記事やドキュメントを低コストに読み取れる一方で、JavaScript による動的描画や UI 操作には対応できません。
-- **ヘッドレスブラウザとエッジ識別** ：ブラウザエンジンで DOM を描画し、エッジ側で署名検証や課金を行います。SPA の読み取りや正規ボットの識別が可能になる反面、ブラウザを動かすためのメモリや CPU の負担、サイト側のポリシー設計が求められます。
-- **browser use** ：画面や DOM を観察しながら、クリックや入力の推論ループを回して UI を操作します。API がない既存サイトでも手続きを代行できるものの、応答遅延やトークン消費の大きさ、UI 変更への脆さという課題を抱えています。
-- **WebMCP** ：`document.modelContext` を通じてページ自身が機能をツールとして公開します。高速・省トークンで確定的な操作を実現できますが、サイトやプラットフォーム側でのツール定義が必要になります。
+- URL の直接取得と Markdown 変換：`robots.txt` を参照しつつ HTTP `GET` で HTML や Markdown を取得します。記事やドキュメントを低コストに読み取れる一方で、JavaScript による動的描画や UI 操作には対応できません。
+- ヘッドレスブラウザとエッジ識別：ブラウザエンジンで DOM を描画し、エッジ側で署名検証や課金を行います。SPA の読み取りや正規ボットの識別が可能になる反面、ブラウザを動かすためのメモリや CPU の負担、サイト側のポリシー設計が求められます。
+- browser use：画面や DOM を観察しながら、クリックや入力の推論ループを回して UI を操作します。API がない既存サイトでも手続きを代行できるものの、応答遅延やトークン消費の大きさ、UI 変更への脆さという課題を抱えています。
+- WebMCP：`document.modelContext` を通じてページ自身が機能をツールとして公開します。高速・省トークンで確定的な操作を実現できますが、サイトやプラットフォーム側でのツール定義が必要になります。
 
 本記事では、認証の手前にある「公開ウェブ領域」に焦点を当て、これら 4 つのアプローチがそれぞれどのような役割を担い、どこに技術的な限界があるのかを掘り下げたうえで、サービス開発者がウェブサイト側で今日から実践できる対応策を考えていきます。
 
@@ -46,7 +45,7 @@ SPA などのクライアントサイド JavaScript で描画されるモダン�
 
 同時に、リクエストを受け止めるサイトの玄関口（CDN・エッジ）でも新しい模索が始まっています。これまでのボット対策は `User-Agent` 文字列や IP アドレス帯をもとに「人間か、遮断すべきボットか」を二択で判定する仕組みが中心でしたが、それでは悪質な無断スクレイパーと、ユーザーの指示で動く正当な AI エージェントを区別できません。そこで近年は、ボットを一律にブロックするのではなく、エージェントの身元を確認したり、利用に応じた課金やアクセス制限を行ったりする新しい仕組みが提案されています。
 
-たとえば、[RFC 9421（HTTP Message Signatures）](https://www.rfc-editor.org/rfc/rfc9421.html) を用いて HTTP リクエストに暗号署名を付与し、どのエージェント事業者の通信かをエッジで検証できるようにする [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) は、Cloudflare や一部の AI・EC プラットフォームによる先行実験と並行して、[IETF の webbotauth ワーキンググループ](https://datatracker.ietf.org/wg/webbotauth/about/) で標準プロトコル（[draft-ietf-webbotauth-httpsig-protocol](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/)）の策定が進められている段階にあります。また、パブリッシャーがコンテンツや API の取得ごとにエージェントへ少額決済（マイクロペイメント）を要求できるよう、`HTTP 402 Payment Required` ステータスコードとステーブルコイン（USDC など）等による自動決済を組み合わせた [x402 プロトコル](https://www.x402.org/) も Linux Foundation 傘下の x402 Foundation や Cloudflare・Stripe らによって推進されており、[Agentic Internet](https://blog.cloudflare.com/the-agentic-internet/) と呼ばれる新しい経済圏を作ろうとする試みが始まっています。
+たとえば、[RFC 9421（HTTP Message Signatures）](https://www.rfc-editor.org/rfc/rfc9421.html) を用いて HTTP リクエストに暗号署名を付与し、どのエージェント事業者の通信かをエッジで検証できるようにする [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) は、Cloudflare や Shopify などでの先行導入と並行して、[IETF](https://datatracker.ietf.org/wg/webbotauth/about/) で[標準化](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/)が進められています。また、パブリッシャーが[コンテンツや API の取得ごとにエージェントへ少額決済を要求（Monetization Gateway）](https://blog.cloudflare.com/monetization-gateway/)できるよう、`HTTP 402 Payment Required` ステータスコードと[ステーブルコイン等による自動決済（Cloudflare Wallet）](https://blog.cloudflare.com/wallets/)を組み合わせた [x402 プロトコル](https://www.x402.org/) も Linux Foundation 傘下の [x402 Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications) を中心に推進されており、[Agentic Internet](https://blog.cloudflare.com/the-agentic-internet/) と呼ばれる新しい経済圏を作ろうとする試みが始まっています。
 
 ただし、[Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) のように「どの事業者のボットか」を署名で名乗らせる仕組みだけに頼ると、大手サイトが一部の提携事業者だけを許可し、新興エージェントや価格比較ツールなどを選別ブロックする閉鎖的なゲートキーパー化を招く懸念も指摘されています。こうした課題に対し、CAPTCHA に代わる匿名レート制限の汎用基盤として検討されている [MoLE（Moderation of unLinkable Endorsements）](https://blog.cloudflare.com/vole-mole/) をボット認証に応用した [Anonymous Bot Authentication](https://datatracker.ietf.org/doc/draft-rescorla-anonymous-webbotauth/) のような提案も進んでいます。これはボットや発行元の身元をサイト側へ明かさずに「信頼された経路から発行されたレート制限付きトークンであること」だけをゼロ知識証明などで示すことで、オープンなウェブの匿名性を保ちつつ悪用を抑止しようとするアプローチです。
 
@@ -113,6 +112,8 @@ WebMCP に未対応のページやエージェントに対して最も確実な�
 
 ## まとめ
 
-AI エージェントに対してサービスを開く手段は、API や CLI、リモート MCP サーバーだけではありません。ウェブサイトそのものを対象としたアプローチも、単純な HTML 取得と Markdown 配信、軽量ヘッドレスブラウザとエッジでの識別、画面を自律操作する browser use、そしてページ自身が確定的なツールを公開する [WebMCP](https://developer.chrome.com/docs/ai/webmcp) まで多様に広がっています。`robots.txt` やセマンティックな HTML を整え、主要な導線から段階的に構造化ツールを公開していくことは、人間のユーザーにとっても AI エージェントにとっても使いやすいウェブサービスを作る最も確実な一歩になります。
+AI エージェントに対してサービスを開く手段は、API や CLI、リモート MCP サーバーだけではありません。ウェブサイトそのものを対象としたアプローチも、単純な HTML 取得と Markdown 配信、軽量ヘッドレスブラウザとエッジでの識別、画面を自律操作する browser use、そしてページ自身が確定的なツールを公開する [WebMCP](https://developer.chrome.com/docs/ai/webmcp) まで多様に広がっています。
 
-ただし、ここまでに見てきたアプローチには 1 つ大きな前提があります。WebMCP が既存のブラウザセッションを引き継いで動けるのは「そのブラウザがすでにログイン済みである場合」に限られるという点です。もしユーザーが「まだログインしていない旅行サービスで、貯まったマイルを使って予約して」「EC サイトの購入履歴から返品手続きをして」と頼んだとき、AI エージェントはいったいどうやってあなたのウェブサイトへ安全にログインしているのでしょうか？　次の記事では、「LLM にパスワードを見せないログイン手法」の最前線と、サーバー側から見た構造的な課題に踏み込みます。
+こうした個別の技術は、Cloudflare や Shopify・Stripe といったこれまでとは違ったレイヤーのプラットフォームが標準化を推し進めていることが特徴です。まずは `robots.txt` やセマンティックな HTML を整え、WebMCP を用いて主要な導線から段階的にツールを公開していくことが、人間のユーザーにとっても AI エージェントにとっても使いやすいウェブサービスを作る最も確実な一歩になります。
+
+ただし、ここまでに見てきた仕組みはあくまで「公開領域（またはすでにログイン済みのブラウザセッション）」を前提にしています。もしユーザーが「まだログインしていない旅行サービスで、貯まったマイルを使って予約して」「EC サイトの購入履歴から返品手続きをして」と頼んだとき、AI エージェントはいったいどうやってあなたのウェブサイトへ安全にログインしているのでしょうか？　次の記事では、「LLM にパスワードを見せないログイン手法」の最前線と、サーバー側から見た構造的な課題に踏み込みます。
