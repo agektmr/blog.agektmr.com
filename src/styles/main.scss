@@ -16,10 +16,12 @@ h2,h3,h4,h5,h6 {
   text-align: end;
 }
 
-.aside {
+.aside,
+.post .post-content blockquote {
   margin: 1.75rem 0;
   padding: 1rem 1.25rem;
   font-size: 0.95em;
+  font-style: normal;
   line-height: 1.7;
   color: #374151;
   background-color: #f8f9fa;
