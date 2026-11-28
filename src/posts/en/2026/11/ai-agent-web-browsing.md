@@ -3,12 +3,14 @@ layout: post
 lang: en
 title: "How AI Agents Read and Interact with Your Website"
 description: "Even without public APIs or MCP servers, AI agents are already accessing websites built for humans. Explore the mechanisms behind public web browsing—from direct URL fetching and Markdown conversion to headless browsers, browser use, and WebMCP—and what developers can do today."
-date: 2026-11-28
-updated: 2026-11-28
-organic: 35
+date: 2026-11-30
+updated: 2026-11-30
+organic: 50
 translationOf: /2026/11/ai-agent-web-browsing.html
-translated: 2026-11-28
+translated: 2026-11-30
 translatedManually: true
+image:
+  feature: /2026/ai-agent-web-browsing-featured.jpg
 tags:
   - AI Agents
   - Browsers
