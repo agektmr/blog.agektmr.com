@@ -11,7 +11,6 @@ import pluginI18n from "eleventy-plugin-i18n";
 import markdownIt from "markdown-it";
 import markdownItAttrs from "markdown-it-attrs";
 import markdownItAnchor from "markdown-it-anchor";
-import { exportMarkdownSite } from "./scripts/markdown-export.mjs";
 import { replaceFaIcons } from "./scripts/fa-icons.mjs";
 import { exportMarkdownSite } from "./scripts/markdown-export.mjs";
 
