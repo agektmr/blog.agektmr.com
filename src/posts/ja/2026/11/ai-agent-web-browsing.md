@@ -3,9 +3,11 @@ layout: post
 lang: ja
 title: AI エージェントはあなたのウェブサイトをどう読み、どう操作しているのか
 description: API や MCP サーバーがなくても、AI エージェントは人間向けのウェブサイトに直接アクセスしています。URL 取得と Markdown 変換、ヘッドレスブラウザ、browser use、WebMCP まで公開ウェブ領域の 4 つの仕組みと開発者が今日からできる対策を解説します。
-date: 2026-11-28
-updated: 2026-11-28
-organic: 35
+date: 2026-11-30
+updated: 2026-11-30
+organic: 50
+image:
+  feature: /2026/ai-agent-web-browsing-featured.jpg
 tags:
   - AI Agents
   - Browsers
