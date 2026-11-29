@@ -25,15 +25,15 @@ AI エージェントは今、検索結果のリンクを要約して返すだ�
 - browser use：画面や DOM を観察しながら、クリックや入力の推論ループを回して UI を操作します。API がない既存サイトでも手続きを代行できるものの、応答遅延やトークン消費の大きさ、UI 変更への脆さという課題を抱えています。
 - WebMCP：`document.modelContext` を通じてページ自身が機能をツールとして公開します。どのツールを使うかの判断は LLM に委ねつつも、実行そのものを関数呼び出しとして扱うことで高速・省トークンな操作を実現できますが、サイトやプラットフォーム側でのツール定義が必要になります。
 
-本記事では、認証の手前にある公開ウェブ領域に焦点を当て、エージェント側のこれら 4 つの仕組みと技術的な限界、それらを受け止めるエッジ側での識別や課金の動き、そしてサービス開発者がウェブサイト側で今日から実践できる対応策を考えていきます。
+本記事では、認証の手前にある公開ウェブ領域に焦点を当て、これら 4 つの仕組みと技術的な限界、それらを受け止めるエッジ側での識別や課金の動き、そしてサービス開発者がウェブサイト側で今日から実践できる対応策を考えていきます。
 
 ## 単純な URL ダウンロードと Markdown 変換
 
-現在もっとも軽量で基本的な仕組みが、検索連携や [RAG](https://ja.wikipedia.org/wiki/Retrieval-Augmented_Generation)、コーディングエージェントの調査機能などが `fetch` やユーザー起点のフェッチャーを通じて対象の URL へ直接 HTTP `GET` リクエストを送り、返ってきたレスポンスから本文を抽出するアプローチです。
+現在もっとも軽量で基本的な仕組みが、検索連携や [RAG](https://ja.wikipedia.org/wiki/Retrieval-Augmented_Generation)、コーディングエージェントの調査機能などが `fetch` などの HTTP クライアントを通じて対象の URL へ直接 HTTP `GET` リクエストを送り、返ってきたレスポンスから本文を抽出するアプローチです。
 
 ただ、HTTP レスポンスを取得できても、人間がブラウザで見ることを前提に組まれた HTML にはレイアウト用の膨大な `<div>` タグやナビゲーションメニュー、広告、インラインスクリプトが含まれています。これらをそのまま LLM のコンテキストウィンドウへ流し込むと、本質的な情報とは無関係なマークアップだけで大量のトークンを消費してしまいます。
 
-この構造的な無駄を省くために広がっているのが、同じ URL に対してリクエストヘッダーで返却形式を出し分ける Markdown 配信です。たとえば Cloudflare の [Markdown for Agents](https://blog.cloudflare.com/markdown-for-agents/) では、エージェントがリクエストヘッダーに `Accept: text/markdown` を付与してアクセスすると、エッジ側で HTML をクリーンな Markdown へと自動変換して返却し、同社のブログ記事を例に挙げると HTML の 16,180 トークンから Markdown の 3,150 トークンへと約 80% 削減できたと報告しています。同記事でも報告されている通り、Claude Code などの CLI エージェントはすでにデフォルトで `Accept: text/markdown` ヘッダーを送信してアクセスするようになっています。そのため、オリジンや CDN で同じ URL から HTML と Markdown を出し分ける場合は、人間のブラウザに誤って Markdown がキャッシュ配信されないよう `Vary: Accept` レスポンスヘッダーを正しく設定しておくことが実務上の重要なポイントになります。
+この構造的な無駄を省くために広がっているのが、同じ URL に対してリクエストヘッダーで返却形式を出し分ける Markdown 配信です。たとえば Cloudflare の [Markdown for Agents](https://blog.cloudflare.com/markdown-for-agents/) では、エージェントがリクエストヘッダーに `Accept: text/markdown` を付与してアクセスすると、エッジ側で HTML をクリーンな Markdown へと自動変換して返却し、同社のブログ記事を例に挙げると HTML の 16,180 トークンから Markdown の 3,150 トークンへと約 80% 削減できたと報告しています。オリジンや CDN で同じ URL から HTML と Markdown を出し分ける場合は、人間のブラウザに誤って Markdown がキャッシュ配信されないよう `Vary: Accept` レスポンスヘッダーを正しく設定しておくことが実務上の重要なポイントになります。
 
 > ただし、現時点で `Accept: text/markdown` ヘッダーを送信するクローラーやエージェントは Claude Code や OpenCode など一部に限られており、多くのクローラーやフェッチャーは引き続き通常の HTML（`text/html` や `*/*`）を要求します。Markdown 配信は対応エージェント向けの有効な最適化手段である一方、通常の HTML 側の構造や読みやすさも引き続き重要になります。
 
@@ -43,7 +43,7 @@ AI エージェントは今、検索結果のリンクを要約して返すだ�
 
 SPA などのクライアントサイド JavaScript で描画されるモダンなウェブアプリケーションを読み取るために使われるのが、実際にブラウザエンジンを起動してページをレンダリングし、構築された DOM やテキストを取り出すアプローチです。
 
-従来この領域では [Playwright](https://playwright.dev/) や [Puppeteer](https://pptr.dev/) で汎用的な Chromium インスタンスを動かす構成が定番でしたが、エージェントが大量のページを並行して開くと、1 インスタンスあたりのメモリや CPU の消費が大きな負担になります。そこで近年は、Cloudflare の [Kitesurf](https://blog.cloudflare.com/kitesurf/) のように、速さではなく、並列で大量に動かすときのメモリと CPU の効率に特化したブラウザも登場しています。Kitesurf は OS やコンテナを丸ごと起動する代わりに、1 つの JavaScript エンジン内に軽量で独立した実行環境を立ち上げる Cloudflare Workers の [V8 Isolate](https://developers.cloudflare.com/workers/reference/how-workers-works/) 上で動く使い捨て（ephemeral）のブラウザです。あらかじめ起動して待機させておく（ウォームプール）Chromium と比べると、1 ページあたりの処理時間は 2 倍弱かかる一方で、メモリ消費を約 4.7〜7 分の 1、CPU 使用量を約 3〜4 分の 1 に抑えられるとされています（ただし Chromium の完全な互換環境ではなく、用途や対応サイトに応じた使い分けが前提になります）。
+従来この領域では [Playwright](https://playwright.dev/) や [Puppeteer](https://pptr.dev/) で汎用的な Chromium インスタンスを動かす構成が定番でしたが、エージェントが大量のページを並行して開くと、1 インスタンスあたりのメモリや CPU の消費が大きな負担になります。そこで近年は、Cloudflare の [Kitesurf](https://blog.cloudflare.com/kitesurf/) のように、速さではなく、並列で大量に動かすときのメモリと CPU の効率に特化したブラウザも登場しています。Kitesurf は OS やコンテナを丸ごと起動する代わりに、1 つの JavaScript エンジン内に軽量で独立した実行環境を立ち上げる Cloudflare Workers の [V8 Isolate](https://developers.cloudflare.com/workers/reference/how-workers-works/) 上で動く使い捨て（ephemeral）のブラウザです。あらかじめ起動して待機させておく（ウォームプール）Chromium と比べると、1 ページあたりの処理時間は 2 倍弱かかる一方で、メモリ消費を約 4.7〜7 分の 1、CPU 使用量を約 3〜4 分の 1 に抑えられるとされています。ただし、Chromium の完全な互換環境ではなく、用途や対応サイトに応じた使い分けが前提になります。
 
 ## ブラウザを自律操作する browser use と構造的な壁
 
@@ -53,7 +53,7 @@ SPA などのクライアントサイド JavaScript で描画されるモダン�
 
 仕組みの基本はシンプルです。エージェントはクラウド上の仮想ブラウザや、ChatGPT・Claude などのデスクトップアプリ内蔵ブラウザ、あるいはユーザーの普段使いのブラウザ（[Playwright](https://playwright.dev/) やブラウザ拡張経由を含む）上で、現在の画面状態（スクリーンショット画像による視覚認識や、DOM・アクセシビリティツリーから抽出したインタラクティブ要素のインデックス一覧）を取得します。そのうえで LLM が「次にどの要素をクリックし、何を入力すべきか」を推論してアクションを実行し、変化した画面を再び観察するというループを繰り返します。サービス側に専用 API や CLI が一切なくても、人間が操作できる画面さえあれば理論上どんな手続きでも代行できるのが最大の強みです（なお、クラウドと手元の内蔵ブラウザのどちらで動かすかは認証や Cookie の扱い方に直結するため、各社の具体的な構成は別の記事で解説します）。
 
-しかし、この人間向けの見た目を外側から手探りで操作するアプローチには、実運用で無視できない 3 つの壁があります。1 アクションごとに巨大な DOM ツリーや高解像度スクリーンショットを LLM へ送って推論を回すため応答が極端に遅くなること、トークン消費量と推論コストが跳ね上がること、そしてサイト側の些細なデザイン変更やポップアップ表示ひとつで操作が破綻しやすいことです。実際、[Stripe が公開したテスト用ストアでのベンチマーク検証](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents)（6 モデル・計 60 試行の自社計測）によると、従来の DOM・視覚操作ベースのエージェントは、たった 1 回のチェックアウトを完了するまでに平均で約 180 万トークン、約 39 回のツール呼び出し、2 分半以上の処理時間を費やしていました。
+しかし、この人間向けの見た目を外側から手探りで操作するアプローチには、実運用で無視できない 3 つの壁があります。1 アクションごとに巨大な DOM ツリーや高解像度スクリーンショットを LLM へ送って推論を回すため応答が極端に遅くなること、トークン消費量と推論コストが跳ね上がること、そしてサイト側の些細なデザイン変更やポップアップ表示ひとつで操作が破綻しやすいことです。実際、[Stripe が公開したテスト用ストアでのベンチマーク検証](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents)（6 モデル・計 60 試行の自社計測）によると、WebMCP を使わない通常のブラウザ操作（ベースライン）では、たった 1 回のチェックアウトを完了するまでに平均で約 180 万トークン、約 39 回のツール呼び出し、2 分半以上の処理時間を費やしていました。
 
 ## WebMCP による構造化ツール呼び出し
 
@@ -88,7 +88,7 @@ if ('modelContext' in document) {
 
 対応環境も広がり始めています。Chrome（[149 からオリジントライアルを開始](https://developer.chrome.com/blog/ai-webmcp-origin-trial)）や Edge、Firefox での [試験実装](https://bugzilla.mozilla.org/show_bug.cgi?id=2018306) に加え、[ChatGPT デスクトップアプリの内蔵ブラウザ（Site tools）](https://learn.chatgpt.com/docs/webmcp) や Cloudflare の [Kitesurf](https://blog.cloudflare.com/kitesurf/) でもサポートが始まりました。
 
-実サービスでの導入効果も見えてきています。[Stripe](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents) は決済セッションの進行状態に応じて、いま実行可能なツールだけを段階的に公開する仕組み（Progressive tool disclosure）を軸に Checkout UI 群を WebMCP へ対応させ、加盟店側のコード改修なしで、テスト用ストアでの検証（6 モデル・計 60 試行の自社計測）においてベースラインと比べトークン消費量を 42% 削減、処理時間を 39% 短縮、ツール呼び出し回数を 38% 削減しました。さらに [Shopify の Fall '26 Edition](https://www.shopify.com/news/fall-26-edition-developer) による全ストアフロント・チェックアウトでの標準対応や、[Cloudflare と Commerce.com](https://blog.cloudflare.com/webmcp-commerce/) による約 10 万店舗へのエッジブリッジ展開など、プラットフォーム側から一斉に WebMCP を有効化する動きが加速しています。
+実サービスへの実装や初期の検証結果も出始めています。[Stripe](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents) は決済セッションの進行状態に応じて、いま実行可能なツールだけを段階的に公開する仕組み（Progressive tool disclosure）を軸に Checkout UI 群を WebMCP へ対応させ、加盟店側のコード改修なしで、テスト用ストアでの検証（6 モデル・計 60 試行の自社計測）においてベースラインと比べトークン消費量を 42% 削減、処理時間を 39% 短縮、ツール呼び出し回数を 38% 削減しました。さらに [Shopify の Fall '26 Edition](https://www.shopify.com/news/fall-26-edition-developer) による全ストアフロント・チェックアウトでの標準対応や、[Cloudflare と Commerce.com](https://blog.cloudflare.com/webmcp-commerce/) による約 10 万店舗へのエッジブリッジ展開など、プラットフォーム側から一斉に WebMCP を有効化する動きが加速しています。
 
 ## エッジで進むボット識別と課金の仕組み
 
