@@ -29,7 +29,7 @@ AI エージェントは今、検索結果のリンクを要約して返すだ�
 
 ## 単純な URL ダウンロードと Markdown 変換
 
-現在もっとも軽量で基本的な仕組みが、検索連携や [RAG](https://ja.wikipedia.org/wiki/Retrieval-Augmented_Generation)、コーディングエージェントの調査機能などが `fetch` などの HTTP クライアントを通じて対象の URL へ直接 HTTP `GET` リクエストを送り、返ってきたレスポンスから本文を抽出するアプローチです。
+現在もっとも軽量で基本的な仕組みが、検索連携や [RAG](https://ja.wikipedia.org/wiki/Retrieval-Augmented_Generation)、コーディングエージェントの調査機能などが `fetch` などの HTTP クライアントを通じて対象の URL へ直接 HTTP `GET` リクエストを送り、返ってきたレスポンスから本文を抽出するアプローチです。なお、検索インデックスやモデル学習用のクローラー（Googlebot や GPTBot など）は `robots.txt`（[RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html)）に従う一方で、ユーザーの個別の指示を受けて動くフェッチャー（user-triggered fetchers）は従わない場合もあるため、`robots.txt` の設定だけでエージェントがページへ到達するかどうかが決まるわけではありません。
 
 ただ、HTTP レスポンスを取得できても、人間がブラウザで見ることを前提に組まれた HTML にはレイアウト用の膨大な `<div>` タグやナビゲーションメニュー、広告、インラインスクリプトが含まれています。これらをそのまま LLM のコンテキストウィンドウへ流し込むと、本質的な情報とは無関係なマークアップだけで大量のトークンを消費してしまいます。
 
