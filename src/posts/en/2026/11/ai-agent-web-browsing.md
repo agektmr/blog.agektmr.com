@@ -31,7 +31,7 @@ Focusing on the public web before authentication, this post explores the role an
 
 ## Simple URL fetching and Markdown conversion
 
-The lightest and most fundamental mechanism is used by search integrations, [retrieval-augmented generation (RAG)](https://en.wikipedia.org/wiki/Retrieval-augmented_generation), and the research features of coding agents. These tools send an HTTP `GET` request directly to a URL through `fetch` or similar HTTP clients and extract the main text from the response.
+The lightest and most fundamental mechanism is used by search integrations, [retrieval-augmented generation (RAG)](https://en.wikipedia.org/wiki/Retrieval-augmented_generation), and the research features of coding agents. These tools send an HTTP `GET` request directly to a URL through `fetch` or similar HTTP clients and extract the main text from the response. Crawlers for search indexing and model training (such as Googlebot or GPTBot) follow `robots.txt` ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html)), but user-triggered fetchers that act on a specific user request may not, so `robots.txt` alone doesn't determine whether agents reach your pages.
 
 Even when an HTTP response is returned, HTML built for human browsers contains large amounts of layout `<div>` elements, navigation menus, ads, and inline scripts. Feeding this HTML directly into an LLM's context window wastes a large number of tokens on markup that has nothing to do with the core content.
 
