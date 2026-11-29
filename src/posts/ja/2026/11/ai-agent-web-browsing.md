@@ -20,10 +20,10 @@ AI エージェントは今、検索結果のリンクを要約して返すだ�
 
 <!-- excerpt -->
 
-- URL の直接取得と Markdown 変換：HTTP `GET` で HTML や Markdown を直接取得します。記事やドキュメントを低コストに読み取れる一方で、JavaScript による動的描画や UI 操作には対応できません。
-- ヘッドレスブラウザによる動的描画の読み取り：ブラウザエンジンで DOM を描画し、SPA のような動的ページのテキストや構造を取得します。JavaScript 描画に対応できる反面、ブラウザを動かすためのメモリや CPU の負担が大きくなります。
-- browser use：画面や DOM を観察しながら、クリックや入力の推論ループを回して UI を操作します。API がない既存サイトでも手続きを代行できるものの、応答遅延やトークン消費の大きさ、UI 変更への脆さという課題を抱えています。
-- WebMCP：`document.modelContext` を通じてページ自身が機能をツールとして公開します。どのツールを使うかの判断は LLM に委ねつつも、実行そのものを関数呼び出しとして扱うことで高速・省トークンな操作を実現できますが、サイトやプラットフォーム側でのツール定義が必要になります。
+- **URL の直接取得と Markdown 変換**：HTTP `GET` で HTML や Markdown を直接取得します。記事やドキュメントを低コストに読み取れる一方で、JavaScript による動的描画や UI 操作には対応できません。
+- **ヘッドレスブラウザによる動的描画の読み取り**：ブラウザエンジンで DOM を描画し、SPA のような動的ページのテキストや構造を取得します。JavaScript 描画に対応できる反面、ブラウザを動かすためのメモリや CPU の負担が大きくなります。
+- **browser use**：画面や DOM を観察しながら、クリックや入力の推論ループを回して UI を操作します。API がない既存サイトでも手続きを代行できるものの、応答遅延やトークン消費の大きさ、UI 変更への脆さという課題を抱えています。
+- **WebMCP**：`document.modelContext` を通じてページ自身が機能をツールとして公開します。どのツールを使うかの判断は LLM に委ねつつも、実行そのものを関数呼び出しとして扱うことで高速・省トークンな操作を実現できますが、サイトやプラットフォーム側でのツール定義が必要になります。
 
 本記事では、認証の手前にある公開ウェブ領域に焦点を当て、これら 4 つの仕組みと技術的な限界、それらを受け止めるエッジ側での識別や課金の動き、そしてサービス開発者がウェブサイト側で今日から実践できる対応策を考えていきます。
 
@@ -53,7 +53,7 @@ SPA などのクライアントサイド JavaScript で描画されるモダン�
 
 仕組みの基本はシンプルです。エージェントはクラウド上の仮想ブラウザや、ChatGPT・Claude などのデスクトップアプリ内蔵ブラウザ、あるいはユーザーの普段使いのブラウザ（[Playwright](https://playwright.dev/) やブラウザ拡張経由を含む）上で、現在の画面状態（スクリーンショット画像による視覚認識や、DOM・アクセシビリティツリーから抽出したインタラクティブ要素のインデックス一覧）を取得します。そのうえで LLM が「次にどの要素をクリックし、何を入力すべきか」を推論してアクションを実行し、変化した画面を再び観察するというループを繰り返します。サービス側に専用 API や CLI が一切なくても、人間が操作できる画面さえあれば理論上どんな手続きでも代行できるのが最大の強みです（なお、クラウドと手元の内蔵ブラウザのどちらで動かすかは認証や Cookie の扱い方に直結するため、各社の具体的な構成は別の記事で解説します）。
 
-しかし、この人間向けの見た目を外側から手探りで操作するアプローチには、実運用で無視できない 3 つの壁があります。1 アクションごとに巨大な DOM ツリーや高解像度スクリーンショットを LLM へ送って推論を回すため応答が極端に遅くなること、トークン消費量と推論コストが跳ね上がること、そしてサイト側の些細なデザイン変更やポップアップ表示ひとつで操作が破綻しやすいことです。実際、[Stripe が公開したテスト用ストアでのベンチマーク検証](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents)（6 モデル・計 60 試行の自社計測）によると、WebMCP を使わない通常のブラウザ操作（ベースライン）では、たった 1 回のチェックアウトを完了するまでに平均で約 180 万トークン、約 39 回のツール呼び出し、2 分半以上の処理時間を費やしていました。
+しかし、この人間向けの見た目を外側から手探りで操作するアプローチには、実運用で無視できない 3 つの壁があります。1 アクションごとに巨大な DOM ツリーや高解像度スクリーンショットを LLM へ送って推論を回すため応答が極端に遅くなること、トークン消費量と推論コストが跳ね上がること、そしてサイト側の些細なデザイン変更やポップアップ表示ひとつで操作が破綻しやすいことです。実際、[Stripe が公開したテスト用ストアでのベンチマーク検証](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents)（6 モデル・計 60 試行の自社計測）によると、WebMCP を使わない通常のブラウザ操作では、たった 1 回のチェックアウトを完了するまでに平均で約 180 万トークン、約 39 回のツール呼び出し、2 分半以上の処理時間を費やしていました。
 
 ## WebMCP による構造化ツール呼び出し
 
@@ -88,13 +88,13 @@ if ('modelContext' in document) {
 
 対応環境も広がり始めています。Chrome（[149 からオリジントライアルを開始](https://developer.chrome.com/blog/ai-webmcp-origin-trial)）や Edge、Firefox での [試験実装](https://bugzilla.mozilla.org/show_bug.cgi?id=2018306) に加え、[ChatGPT デスクトップアプリの内蔵ブラウザ（Site tools）](https://learn.chatgpt.com/docs/webmcp) や Cloudflare の [Kitesurf](https://blog.cloudflare.com/kitesurf/) でもサポートが始まりました。
 
-実サービスへの実装や初期の検証結果も出始めています。[Stripe](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents) は決済セッションの進行状態に応じて、いま実行可能なツールだけを段階的に公開する仕組み（Progressive tool disclosure）を軸に Checkout UI 群を WebMCP へ対応させ、加盟店側のコード改修なしで、テスト用ストアでの検証（6 モデル・計 60 試行の自社計測）においてベースラインと比べトークン消費量を 42% 削減、処理時間を 39% 短縮、ツール呼び出し回数を 38% 削減しました。さらに [Shopify の Fall '26 Edition](https://www.shopify.com/news/fall-26-edition-developer) による全ストアフロント・チェックアウトでの標準対応や、[Cloudflare と Commerce.com](https://blog.cloudflare.com/webmcp-commerce/) による約 10 万店舗へのエッジブリッジ展開など、プラットフォーム側から一斉に WebMCP を有効化する動きが加速しています。
+実サービスへの実装や初期の検証結果も出始めています。[Stripe](https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents) は決済セッションの進行状態に応じて、いま実行可能なツールだけを段階的に公開する仕組み（Progressive tool disclosure）を軸に Checkout UI 群を WebMCP へ対応させ、加盟店側のコード改修なしで、テスト用ストアでの検証（6 モデル・計 60 試行の自社計測）において、WebMCP を使わない通常のブラウザ操作と比べトークン消費量を 42% 削減、処理時間を 39% 短縮、ツール呼び出し回数を 38% 削減しました。さらに [Shopify の Fall '26 Edition](https://www.shopify.com/news/fall-26-edition-developer) による全ストアフロント・チェックアウトでの標準対応や、[Cloudflare と Commerce.com](https://blog.cloudflare.com/webmcp-commerce/) による約 10 万店舗へのエッジブリッジ展開など、プラットフォーム側から一斉に WebMCP を有効化する動きが加速しています。
 
 ## エッジで進むボット識別と課金の仕組み
 
 ここまで見てきたようなエージェントからの多様なアクセスを受け止めるサイトの玄関口（CDN・エッジ）でも、新しい模索が始まっています。これまでのボット対策は `User-Agent` 文字列や IP アドレス帯をもとに人間か遮断すべきボットかを二択で判定する仕組みが中心でしたが、それでは悪質な無断スクレイパーと、ユーザーの指示で動く正当な AI エージェントを区別できません。そこで近年は、ボットを一律にブロックするのではなく、エージェントの身元を確認したり、利用に応じた課金やアクセス制限を行ったりする新しい仕組みが提案されています。
 
-たとえば、[RFC 9421（HTTP Message Signatures）](https://www.rfc-editor.org/rfc/rfc9421.html) を用いて HTTP リクエストに暗号署名を付与し、どのエージェント事業者の通信かをエッジで検証できるようにする [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) は、Cloudflare や Shopify などでの先行導入と並行して、[IETF](https://datatracker.ietf.org/wg/webbotauth/about/) で[標準化](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/)が進められています。また、パブリッシャーが[コンテンツや API の取得ごとにエージェントへ少額決済を要求（Monetization Gateway）](https://blog.cloudflare.com/monetization-gateway/)できるよう、`HTTP 402 Payment Required` ステータスコードと[ステーブルコイン等による自動決済（Cloudflare Wallet）](https://blog.cloudflare.com/wallets/)を組み合わせた [x402 プロトコル](https://www.x402.org/) も Linux Foundation 傘下の [x402 Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications) を中心に推進されており、[Agentic Internet](https://blog.cloudflare.com/the-agentic-internet/) と呼ばれる新しい経済圏を作ろうとする試みが始まっています。
+たとえば、[RFC 9421（HTTP Message Signatures）](https://www.rfc-editor.org/rfc/rfc9421.html) を用いて HTTP リクエストに暗号署名を付与し、どのエージェント事業者の通信かをエッジで検証できるようにする [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) は、Cloudflare や Shopify などでの先行導入と並行して、[IETF](https://datatracker.ietf.org/wg/webbotauth/about/) で[標準化](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/)が進められています。また、パブリッシャーがコンテンツや API の取得ごとにエージェントへ少額決済を要求（[Monetization Gateway](https://blog.cloudflare.com/monetization-gateway/)）できるよう、`HTTP 402 Payment Required` ステータスコードとステーブルコイン等による自動決済（[Cloudflare Wallet](https://blog.cloudflare.com/wallets/)）を組み合わせた [x402 プロトコル](https://www.x402.org/) も Linux Foundation 傘下の [x402 Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications) を中心に推進されており、[Agentic Internet](https://blog.cloudflare.com/the-agentic-internet/) と呼ばれる新しい経済圏を作ろうとする試みが始まっています。
 
 ただし、[Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) のようにどの事業者のボットかを署名で名乗らせる仕組みだけに頼ると、大手サイトが一部の提携事業者だけを許可し、新興エージェントや価格比較ツールなどを選別ブロックする閉鎖的なゲートキーパー化を招く懸念も指摘されています。こうした課題に対し、CAPTCHA に代わる匿名レート制限の汎用基盤として検討されている [MoLE（Moderation of unLinkable Endorsements）](https://blog.cloudflare.com/vole-mole/) をボット認証に応用した [Anonymous Bot Authentication](https://datatracker.ietf.org/doc/draft-rescorla-anonymous-webbotauth/) のような提案も進んでいます。これはボットや発行元の身元をサイト側へ明かさずに、信頼された経路から発行されたレート制限付きトークンであることだけをゼロ知識証明などで示すことで、オープンなウェブの匿名性を保ちつつ悪用を抑止しようとするアプローチです。
 
@@ -104,7 +104,7 @@ if ('modelContext' in document) {
 
 ### ボット対策と配信設計の再点検
 
-WAF や CDN の設定で自動化されたアクセスをすべて一律で弾くだけの運用を続けていると、ユーザーが自分の代わりに送り出した正当なエージェントまで締め出してしまいます。記事やドキュメント主体のページであれば `Accept: text/markdown` への対応とキャッシュ事故を防ぐ `Vary: Accept` ヘッダーの設定を検討し、さらには [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) のような署名検証とオープンなアクセス性のバランスを整理してみてください。
+冒頭で触れた通り、`robots.txt` は主に検索やモデル学習用のクローラーを制御する仕組みであり、ユーザーの個別の指示で動くフェッチャーまで一様に止められるわけではありません。だからといって WAF や CDN の設定で自動化されたアクセスをすべて一律で弾くだけの運用を続けていると、ユーザーが自分の代わりに送り出した正当なエージェントまで締め出してしまいます。記事やドキュメント主体のページであれば `Accept: text/markdown` への対応とキャッシュ事故を防ぐ `Vary: Accept` ヘッダーの設定を検討し、さらには [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) のような署名検証とオープンなアクセス性のバランスを整理してみてください。
 
 ### セマンティックな HTML とアクセシビリティの徹底
 
@@ -112,7 +112,7 @@ WebMCP に未対応のページやエージェントに対して最も確実な�
 
 ### "Agent Ready" なサイトづくりと WebMCP の段階的な導入
 
-自分のウェブサイトが AI エージェントからどう見えているかを点検するには、[Agent Ready 開発者ツールキット](https://developer.chrome.com/blog/agent-ready-toolkit) で提供されている [DevTools の Lighthouse](https://developer.chrome.com/docs/devtools/lighthouse)（Chrome 150 以降）の `Agentic browsing` カテゴリや、Cloudflare の [isitagentready.com](https://isitagentready.com/)、Vercel の [is-agentic.com](https://is-agentic.com/) といった公開診断ツールが役立ちます。クローラーのアクセス可否やセマンティック構造から WebMCP の JSON Schema 定義までを客観的に点検できるため、まずこうした診断ツールで現状の課題を洗い出したうえで、商品検索、在庫・空室照会、フィルタリングといった呼び出し頻度の高い導線から `document.modelContext.registerTool()` を段階的に公開していくと、スクレイピング起因のエラーや高コスト体質を効率よく改善できます。登録したツールのスキーマ検証や実行テストは、[Chrome DevTools での WebMCP デバッグガイド](https://developer.chrome.com/docs/devtools/application/webmcp) や [Model Context Tool Inspector 拡張機能](https://chromewebstore.google.com/detail/model-context-tool-inspec/gbpdfapgefenggkahomfgkhfehlcenpd) を使ってローカル環境から確認できます。
+自分のウェブサイトが AI エージェントからどう見えているかを点検するには、[Agent Ready 開発者ツールキット](https://developer.chrome.com/blog/agent-ready-toolkit) で提供されている [DevTools の Lighthouse](https://developer.chrome.com/docs/devtools/lighthouse)（Chrome 150 以降）の `Agentic browsing` カテゴリや、Cloudflare の [isitagentready.com](https://isitagentready.com/)、Vercel の [is-agentic.com](https://is-agentic.com/) といった公開診断ツールが役立ちます。ただし、現時点で各陣営が完全に共通した基準を共有しているわけではなく、ツールによって重視する観点や評価基準は異なります。すべての項目に機械的に対応するのではなく、自分のサイト構成や想定するエージェントの挙動に照らして必要な対策を精査したうえで、商品検索、在庫・空室照会、フィルタリングといった呼び出し頻度の高い導線から `document.modelContext.registerTool()` を段階的に公開していくと、スクレイピング起因のエラーや高コスト体質を効率よく改善できます。登録したツールのスキーマ検証や実行テストは、[Chrome DevTools での WebMCP デバッグガイド](https://developer.chrome.com/docs/devtools/application/webmcp) や [Model Context Tool Inspector 拡張機能](https://chromewebstore.google.com/detail/model-context-tool-inspec/gbpdfapgefenggkahomfgkhfehlcenpd) を使ってローカル環境から確認できます。
 
 ## まとめ
 
