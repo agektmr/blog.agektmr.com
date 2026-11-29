@@ -114,7 +114,7 @@ WebMCP に未対応のページやエージェントに対して最も確実な�
 
 ### "Agent Ready" なサイトづくりと WebMCP の段階的な導入
 
-自分のウェブサイトが AI エージェントからどう見えているかを点検するには、[DevTools の Lighthouse](https://developer.chrome.com/docs/devtools/lighthouse)（Chrome 150 以降）の [`Agentic browsing` カテゴリ](https://developer.chrome.com/blog/agent-ready-toolkit)や、Cloudflare の [isitagentready.com](https://isitagentready.com/)、Vercel の [is-agentic.com](https://is-agentic.com/) といった公開診断ツールが役立ちます。各ツールで見ている観点は異なるため、自サイトの構成に照らして必要な項目を取り入れながら、商品検索、在庫や空室照会、フィルタリングといった呼び出し頻度の高い導線から `document.modelContext.registerTool()` を段階的に公開していくと、スクレイピング起因のエラーや高コスト体質を効率よく改善できます。登録したツールのスキーマ検証や実行テストは、[Chrome DevTools での WebMCP デバッグガイド](https://developer.chrome.com/docs/devtools/application/webmcp) や [Model Context Tool Inspector 拡張機能](https://chromewebstore.google.com/detail/model-context-tool-inspec/gbpdfapgefenggkahomfgkhfehlcenpd) を使ってローカル環境から確認できます。
+自分のウェブサイトが AI エージェントからどう見えているかを点検するには、[Chrome DevTools の Lighthouse](https://developer.chrome.com/docs/devtools/lighthouse)の [`Agentic browsing` カテゴリ](https://developer.chrome.com/blog/agent-ready-toolkit)や、Cloudflare の [isitagentready.com](https://isitagentready.com/)、Vercel の [is-agentic.com](https://is-agentic.com/) といった公開診断ツールが役立ちます。各ツールで見ている観点は異なるため、自サイトの構成に照らして必要な項目を取り入れながら、商品検索、在庫や空室照会、フィルタリングといった呼び出し頻度の高い導線から `document.modelContext.registerTool()` を段階的に公開していくと、スクレイピング起因のエラーや高コスト体質を効率よく改善できます。登録したツールのスキーマ検証や実行テストは、[Chrome DevTools での WebMCP デバッグガイド](https://developer.chrome.com/docs/devtools/application/webmcp) や [Model Context Tool Inspector 拡張機能](https://chromewebstore.google.com/detail/model-context-tool-inspec/gbpdfapgefenggkahomfgkhfehlcenpd) を使ってローカル環境から確認できます。
 
 ## まとめ
 
@@ -122,4 +122,4 @@ AI エージェントに対してサービスを開く手段は、API や CLI、
 
 こうした個別の技術は、IETF や W3C、ブラウザベンダーによる標準化と並行して、Cloudflare、Shopify、Stripe といったプラットフォームが大規模な実装と普及を押し進めていることが特徴です。まずは配信設定やセマンティックな HTML を整え、WebMCP を用いて主要な導線から段階的にツールを公開していくことが、人間のユーザーにとっても AI エージェントにとっても使いやすいウェブサービスを作る最も確実な一歩になります。
 
-ただし、ここまでに見てきたのは認証の手前にある公開ウェブ領域の話です。もしユーザーがまだログインしていない旅行サービスで「貯まったマイルを使って予約して」、あるいは EC サイトの購入履歴から「返品手続きをして」と頼んだとき、AI エージェントはいったいどうやってあなたのウェブサイトへ安全にログインしているのでしょうか？次の記事では、エージェントを使ったログイン手法の最前線と、サーバー側から見た構造的な課題に踏み込みます。
+ただし、本記事で見てきたのは認証の手前にある公開ウェブ領域の話です。もしユーザーがまだログインしていない旅行サービスで「貯まったマイルを使って予約して」、あるいは「EC サイトの購入履歴から返品手続きをして」と頼んだとき、AI エージェントはいったいどうやってあなたのウェブサイトへ安全にログインするのでしょうか？次の記事では、エージェントを使ったログイン手法に踏み込みます。
