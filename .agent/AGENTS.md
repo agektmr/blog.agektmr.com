@@ -112,17 +112,14 @@ Use these custom shortcodes in markdown files instead of raw HTML:
   ```liquid
   {% VideoFigure "/assets/video.mp4", "Caption text" %}
   ```
-- **Aside**: Aside / callout container
-  ```liquid
-  {% Aside %}
-  補足情報や注意事項をここに記載します。
-  {% endAside %}
-  ```
+- **Aside / Callout (`>`)**: For new posts, use standard Markdown blockquotes (`> ...`) instead of the legacy `{% Aside %}` shortcode (`blockquote` inside `.post-content` shares the `.aside` card styling).
 
 ## Writing & Typography Conventions
 
 - **Japanese Spacing**: In Japanese text, append a half-width space before and after alphanumeric / English words, except when adjacent to punctuation or symbols (conforming to `.textlintrc` / `preset-ja-spacing`).
   - Example: `Chrome DevTools の WebAuthn タブ` (Correct) vs `Chrome DevToolsのWebAuthnタブ` (Incorrect)
+- **Minimal Bold Formatting**: Avoid overusing bold (`**...**`) in blog posts. Use bold sparingly—at most once or twice per article—strictly for the single most important takeaway or emphasis.
+- **Japanese Quotation Marks**: Avoid using Japanese corner brackets (`「...」`) for general emphasis or non-dialogue phrases. Reserve `「...」` for actual speech/thought quotes, and use plain text or double quotes (`"..."`) when introducing terms or concepts.
 - **Style Guide**: Follow Google Developer Documentation Style Guide principles where applicable.
 
 ## Image Guidelines
