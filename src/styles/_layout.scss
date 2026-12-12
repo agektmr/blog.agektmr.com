@@ -513,6 +513,16 @@ pre code.hljs {
 			border: 0;
 			border-radius: $base-border-radius;
 		}
+
+		&.is-vertical {
+			display: flex;
+			justify-content: center;
+
+			iframe {
+				max-width: 360px;
+				aspect-ratio: 4 / 5;
+			}
+		}
 	}
 	img {
 		display: block;
