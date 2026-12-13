@@ -4,7 +4,7 @@ lang: en
 title: "How AI Agents Sign In to Your Website"
 description: "How do AI agents sign in to websites that have login screens built for humans? This post looks at how OpenAI, Anthropic, Meta, and Google handle credentials, and why, from the server's perspective, it is still the agent impersonating the user."
 date: 2026-12-13
-organic: 50
+organic: 60
 translationOf: /2026/12/ai-agent-web-login.html
 translated: 2026-12-13
 translatedManually: true

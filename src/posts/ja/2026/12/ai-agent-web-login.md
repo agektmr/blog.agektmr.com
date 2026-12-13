@@ -4,7 +4,7 @@ lang: ja
 title: AI エージェントはあなたのウェブサイトにどうログインしているのか
 description: AI エージェントは人間向けのログイン画面を持つウェブサイトにどうやってサインインしているのか。OpenAI、Anthropic、Meta、Google などの実装と、サーバー側から見た「なりすまし」の課題を解説します。
 date: 2026-12-13
-organic: 50
+organic: 60
 image:
   feature: /2026/ai-agent-web-login-featured.jpg
 tags:
