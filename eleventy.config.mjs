@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import fs from "node:fs";
 import path from "node:path";
 import Image from "@11ty/eleventy-img";
+import EleventyFetch from "@11ty/eleventy-fetch";
 import * as sass from "sass";
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import pluginSyntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
@@ -237,6 +238,39 @@ export default function(eleventyConfig) {
   eleventyConfig.addShortcode('YouTube', (ytVideoId) => {
     return `<div class="video-wrap">
     <iframe width="560" height="315" src="https://www.youtube.com/embed/${ytVideoId}" title="YouTube video player" loading="lazy" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>`;
+  });
+
+  eleventyConfig.addShortcode('FacebookVideo', (videoUrl, orientation) => {
+    const isVertical = orientation === 'vertical' || orientation === 'portrait';
+    const width = isVertical ? 360 : 560;
+    const height = isVertical ? 450 : 315;
+    const src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(videoUrl)}&show_text=false&width=${width}`;
+    const wrapClass = isVertical ? 'video-wrap is-vertical' : 'video-wrap';
+    return `<div class="${wrapClass}">
+    <iframe src="${src}" width="${width}" height="${height}" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy"></iframe>
+  </div>`;
+  });
+
+  eleventyConfig.addAsyncShortcode('Tweet', async (tweetUrl) => {
+    const oembedUrl = `https://publish.x.com/oembed?url=${encodeURIComponent(tweetUrl)}&align=center&dnt=true&omit_script=true`;
+    let embedHtml;
+    try {
+      const data = await EleventyFetch(oembedUrl, {
+        duration: '30d',
+        type: 'json',
+      });
+      embedHtml = data?.html;
+    } catch (err) {
+      console.warn(`[Tweet shortcode] oEmbed fetch failed for ${tweetUrl}:`, err?.message || err);
+    }
+    if (!embedHtml) {
+      const fallbackUrl = tweetUrl.replace('https://x.com/', 'https://twitter.com/');
+      embedHtml = `<blockquote class="twitter-tweet" data-align="center" data-dnt="true"><a href="${fallbackUrl}">${tweetUrl}</a></blockquote>`;
+    }
+    return `<div class="tweet-embed">
+    ${embedHtml}
+    <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
   </div>`;
   });
 

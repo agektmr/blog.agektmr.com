@@ -16,6 +16,12 @@ h2,h3,h4,h5,h6 {
   text-align: end;
 }
 
+.tweet-embed {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
 .aside,
 .post .post-content blockquote {
   margin: 1.75rem 0;
