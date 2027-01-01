@@ -14,6 +14,7 @@ import markdownItAttrs from "markdown-it-attrs";
 import markdownItAnchor from "markdown-it-anchor";
 import { replaceFaIcons } from "./scripts/fa-icons.mjs";
 import { exportMarkdownSite } from "./scripts/markdown-export.mjs";
+import { markdownItAlerts } from "./scripts/markdown-it-alerts.mjs";
 
 const readJson = (filePath) => JSON.parse(fs.readFileSync(new URL(filePath, import.meta.url), "utf8"));
 
@@ -389,7 +390,7 @@ export default function(eleventyConfig) {
     leftDelimiter: '{',
     rightDelimiter: '}',
     allowedAttributes: []  // empty array = all attributes are allowed
-  });
+  }).use(markdownItAlerts);
   eleventyConfig.setLibrary("md", markdownLibrary);
 
   // Eleventy 3 uses Eleventy Dev Server (BrowserSync was removed).
