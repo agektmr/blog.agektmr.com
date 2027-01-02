@@ -52,6 +52,8 @@
 
   <!-- Site styles (inlined at build time from src/styles/main.scss) -->
   <style>{% InlineCss %}</style>
+  <link rel="expect" href="#vt-above-the-fold" blocking="render">
+  {% include 'view-transitions.njk' %}
   <link rel="canonical" href="{{ site.url }}{{ page.url | replace('index.html','') }}">
 	<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ site.url }}/feed.xml" />
   <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ site.feed.path | url }}">
@@ -132,4 +134,28 @@
   }
   </script>
   {% endif %}
+  <script type="speculationrules">
+  {
+    "prefetch": [
+      {
+        "where": {
+          "and": [
+            {
+              "or": [
+                { "href_matches": "/ja/*" },
+                { "href_matches": "/en/*" }
+              ]
+            },
+            { "not": { "href_matches": "/*.xml" } },
+            { "not": { "href_matches": "/*.md" } },
+            { "not": { "href_matches": "/*.json" } },
+            { "not": { "href_matches": "/*.txt" } },
+            { "not": { "selector_matches": "[download], [rel~=nofollow]" } }
+          ]
+        },
+        "eagerness": "moderate"
+      }
+    ]
+  }
+  </script>
 </head>

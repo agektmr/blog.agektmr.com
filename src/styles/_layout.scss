@@ -126,6 +126,7 @@ pre code.hljs {
 	&.has-cover {
 		color: $white;
 		text-shadow: 0 1px 3px rgba(0,0,0,0.5) !important;
+		background-color: #1e293b;
 		background-position: 50% 50%;
 		background-size: cover;
 		.title {
@@ -133,6 +134,9 @@ pre code.hljs {
 			font-weight: 700;
 			letter-spacing: -0.02em;
 			line-height: 1.25;
+			width: fit-content;
+			max-width: 100%;
+			margin-inline: auto;
 		}
 		.subtitle, .info {
 			font-size: modular-scale(1);
@@ -297,7 +301,8 @@ pre code.hljs {
 			background: #ffffff;
 			border: 1px solid #e2e8f0;
 			border-radius: 14px;
-			padding: 1.75rem 2rem;
+			padding: 0;
+			overflow: hidden;
 			margin-bottom: 2rem;
 			box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04);
 			transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -306,6 +311,49 @@ pre code.hljs {
 				border-color: #cbd5e1;
 				transform: translateY(-3px);
 				box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.08);
+
+				@media (prefers-reduced-motion: no-preference) {
+					.card-cover img {
+						transform: scale(1.02);
+					}
+				}
+			}
+
+			.card-cover-link {
+				display: block;
+				text-decoration: none;
+				overflow: hidden;
+			}
+
+			.card-cover {
+				position: relative;
+				width: 100%;
+				aspect-ratio: 16 / 9;
+				max-height: 300px;
+				overflow: hidden;
+				background-color: #1e293b;
+				border-radius: 14px 14px 0 0;
+
+				picture,
+				img {
+					display: block;
+					width: 100%;
+					height: 100%;
+					max-width: none;
+					margin: 0;
+					object-fit: cover;
+					object-position: center;
+				}
+
+				@media (prefers-reduced-motion: no-preference) {
+					img {
+						transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+					}
+				}
+			}
+
+			.card-body {
+				padding: 1.75rem 2rem;
 			}
 
 			.card-meta {
@@ -347,6 +395,7 @@ pre code.hljs {
 				margin: 0.5rem 0 0.85rem 0;
 
 				a.post-link {
+					display: inline-block;
 					color: #0f172a;
 					text-decoration: none;
 					transition: color 0.2s ease;
@@ -779,6 +828,7 @@ pre code.hljs {
 				}
 
 				strong a, a.archive-link {
+					display: inline-block;
 					color: #0f172a;
 					font-size: 1.05rem;
 					font-weight: 600;

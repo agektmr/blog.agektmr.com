@@ -1,0 +1,176 @@
+<script>
+(() => {
+  if (!('onpagereveal' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  function normalizePath(urlStr) {
+    if (!urlStr) return null;
+    try {
+      const url = new URL(urlStr, location.origin);
+      if (url.origin !== location.origin) return null;
+      let p = url.pathname;
+      if (p.endsWith('/index.html')) {
+        p = p.slice(0, -'index.html'.length);
+      }
+      if (!p.endsWith('.html') && !p.endsWith('/')) {
+        p += '/';
+      }
+      return p;
+    } catch {
+      return null;
+    }
+  }
+
+  function classifyRoute(path) {
+    let m = path.match(/^\/(ja|en)\/(?:page\/(\d+)\/)?$/);
+    if (m) {
+      return {
+        kind: 'home',
+        lang: m[1],
+        page: Number(m[2] || 1),
+        base: m[2] ? `/page/${m[2]}/` : '/'
+      };
+    }
+    m = path.match(/^\/(ja|en)\/posts\/$/);
+    if (m) return { kind: 'posts', lang: m[1], base: '/posts/' };
+    m = path.match(/^\/(ja|en)\/(\d{4}\/\d{2}\/[^/]+\.html)$/);
+    if (m) return { kind: 'post', lang: m[1], slug: m[2], base: `/${m[2]}` };
+    m = path.match(/^\/(ja|en)\/about\/$/);
+    if (m) return { kind: 'about', lang: m[1], base: '/about/' };
+    return { kind: 'other', lang: null, base: path };
+  }
+
+  function isNearViewport(el) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > -150 && r.top < window.innerHeight + 150;
+  }
+
+  function setTempVTName(el, name) {
+    if (!el) return;
+    el.style.viewTransitionName = name;
+    el.dataset.vtTemp = '1';
+  }
+
+  function clearTempVTNames() {
+    document.querySelectorAll('[data-vt-temp]').forEach((el) => {
+      el.style.viewTransitionName = '';
+      delete el.dataset.vtTemp;
+    });
+  }
+
+  function findListItem(postPath) {
+    const items = document.querySelectorAll('.post-list [data-post-url], .posts-list [data-post-url]');
+    for (const item of items) {
+      if (normalizePath(item.dataset.postUrl) === postPath) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  function assignListItemNames(item, includeHomeExtras) {
+    if (!item || !isNearViewport(item)) return;
+    const title = item.querySelector('a.post-link, strong > a');
+    const date = item.querySelector('.post-date');
+    if (isNearViewport(title)) setTempVTName(title, 'post-title');
+    if (isNearViewport(date)) setTempVTName(date, 'post-date');
+    if (includeHomeExtras) {
+      const organic = item.querySelector('.organic-badge');
+      if (isNearViewport(organic)) setTempVTName(organic, 'post-organic');
+      const cover = item.querySelector('.card-cover');
+      if (isNearViewport(cover)) setTempVTName(cover, 'post-cover');
+    }
+  }
+
+  function assignPostNames(includeOrganic, includeCover = false) {
+    const title = document.querySelector('.post-header .title');
+    const date = document.querySelector('.post-meta .date-pill');
+    if (isNearViewport(title)) setTempVTName(title, 'post-title');
+    if (isNearViewport(date)) setTempVTName(date, 'post-date');
+    if (includeOrganic) {
+      const organic = document.querySelector('.post-meta .organic-pill');
+      if (isNearViewport(organic)) setTempVTName(organic, 'post-organic');
+    }
+    if (includeCover) {
+      const hero = document.querySelector('.post-header-container[data-has-cover="true"]');
+      if (isNearViewport(hero)) setTempVTName(hero, 'post-cover');
+    }
+  }
+
+  function setupTransition(viewTransition, fromPath, toPath, isIncoming) {
+    clearTempVTNames();
+    const from = classifyRoute(fromPath);
+    const to = classifyRoute(toPath);
+    const addType = (t) => viewTransition.types?.add(t);
+
+    if ((from.kind === 'home' || from.kind === 'posts') && to.kind === 'post') {
+      addType('list-to-post');
+      if (!isIncoming) {
+        assignListItemNames(findListItem(toPath), from.kind === 'home');
+      } else {
+        assignPostNames(from.kind === 'home', from.kind === 'home');
+      }
+    } else if (from.kind === 'post' && (to.kind === 'home' || to.kind === 'posts')) {
+      addType('post-to-list');
+      if (!isIncoming) {
+        assignPostNames(to.kind === 'home', to.kind === 'home');
+      } else {
+        assignListItemNames(findListItem(fromPath), to.kind === 'home');
+      }
+    } else if (from.kind === 'home' && to.kind === 'home' && from.lang === to.lang && from.page !== to.page) {
+      addType(to.page > from.page ? 'paginate-next' : 'paginate-prev');
+      setTempVTName(document.querySelector('.home > .wrapper'), 'post-list');
+    } else if (from.lang && to.lang && from.lang !== to.lang && from.base === to.base) {
+      addType('lang-switch');
+      if (from.kind === 'post') {
+        assignPostNames(true, false);
+      }
+    }
+  }
+
+  async function cleanupAfter(viewTransition) {
+    try {
+      await viewTransition.ready;
+    } catch (error) {
+      if (error && error.name !== 'InvalidStateError') {
+        console.warn('[view-transitions] ready error:', error);
+      }
+    } finally {
+      try {
+        await viewTransition.finished;
+      } catch {
+        // Ignore skipped/aborted transitions
+      }
+      clearTempVTNames();
+    }
+  }
+
+  window.addEventListener('pageswap', (event) => {
+    if (!event.viewTransition) return;
+    document.getElementById('js-navigation-menu')?.classList.remove('show');
+    const fromPath = normalizePath(event.activation?.from?.url || location.href);
+    const toPath = normalizePath(event.activation?.entry?.url);
+    if (fromPath && toPath) {
+      setupTransition(event.viewTransition, fromPath, toPath, false);
+      cleanupAfter(event.viewTransition);
+    }
+  });
+
+  window.addEventListener('pagereveal', (event) => {
+    clearTempVTNames();
+    if (!event.viewTransition) return;
+    const activation = window.navigation?.activation;
+    const fromPath = normalizePath(activation?.from?.url || document.referrer);
+    const toPath = normalizePath(activation?.entry?.url || location.href);
+    if (fromPath && toPath) {
+      setupTransition(event.viewTransition, fromPath, toPath, true);
+      cleanupAfter(event.viewTransition);
+    }
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) clearTempVTNames();
+  });
+})();
+</script>

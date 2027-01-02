@@ -14,6 +14,7 @@ import markdownItAttrs from "markdown-it-attrs";
 import markdownItAnchor from "markdown-it-anchor";
 import { replaceFaIcons } from "./scripts/fa-icons.mjs";
 import { exportMarkdownSite } from "./scripts/markdown-export.mjs";
+import { markdownItAlerts } from "./scripts/markdown-it-alerts.mjs";
 
 const readJson = (filePath) => JSON.parse(fs.readFileSync(new URL(filePath, import.meta.url), "utf8"));
 
@@ -235,6 +236,39 @@ export default function(eleventyConfig) {
     </picture>`;
   });
 
+  eleventyConfig.addAsyncShortcode('CardCoverImage', async (src, isFirst = false) => {
+    if (!src || !src.startsWith('/')) return '';
+    const localPath = path.join(process.cwd(), 'src', src.replace(/^\/+/, ''));
+    if (!fs.existsSync(localPath)) return '';
+
+    const metadata = await Image(localPath, {
+      widths: [800, 1600],
+      formats: ['avif', 'webp', 'jpeg'],
+      outputDir: './_site/images/opt/',
+      urlPath: '/images/opt/',
+      sharpJpegOptions: { quality: 82, progressive: true },
+      sharpWebpOptions: { quality: 80 },
+      sharpAvifOptions: { quality: 65 }
+    });
+
+    const sizes = '(max-width: 768px) 92vw, 736px';
+    const fallback = metadata.jpeg[metadata.jpeg.length - 1];
+    const sources = Object.entries(metadata)
+      .filter(([fmt]) => fmt !== 'jpeg')
+      .map(([fmt, files]) => {
+        const srcset = files.map((f) => `${f.url} ${f.width}w`).join(', ');
+        return `<source type="image/${fmt}" srcset="${srcset}" sizes="${sizes}">`;
+      })
+      .join('\n      ');
+
+    const jpegSrcset = metadata.jpeg.map((f) => `${f.url} ${f.width}w`).join(', ');
+    const loadAttrs = isFirst ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return `<picture class="card-cover-picture">
+      ${sources}
+      <img src="${fallback.url}" srcset="${jpegSrcset}" sizes="${sizes}" alt="" width="${fallback.width}" height="${fallback.height}" ${loadAttrs} decoding="async" aria-hidden="true" class="card-cover-img">
+    </picture>`;
+  });
+
   eleventyConfig.addShortcode('YouTube', (ytVideoId) => {
     return `<div class="video-wrap">
     <iframe width="560" height="315" src="https://www.youtube.com/embed/${ytVideoId}" title="YouTube video player" loading="lazy" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
@@ -389,7 +423,7 @@ export default function(eleventyConfig) {
     leftDelimiter: '{',
     rightDelimiter: '}',
     allowedAttributes: []  // empty array = all attributes are allowed
-  });
+  }).use(markdownItAlerts);
   eleventyConfig.setLibrary("md", markdownLibrary);
 
   // Eleventy 3 uses Eleventy Dev Server (BrowserSync was removed).

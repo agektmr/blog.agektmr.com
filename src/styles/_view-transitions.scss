@@ -1,0 +1,177 @@
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-slide-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+
+@keyframes vt-slide-in-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+
+@keyframes vt-slide-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+
+@keyframes vt-slide-in-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .navigation {
+    view-transition-name: site-header;
+  }
+
+  .site-header-container,
+  .post-header-container {
+    view-transition-name: page-hero;
+  }
+
+  .about-page .about-avatar {
+    view-transition-name: about-avatar;
+  }
+
+  .about-page .book-cover {
+    view-transition-name: about-book-cover;
+  }
+
+  ::view-transition-group(page-hero) {
+    z-index: 10;
+  }
+
+  ::view-transition-group(post-cover) {
+    z-index: 15;
+    overflow: clip;
+    animation-duration: 0.36s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(post-cover),
+  ::view-transition-new(post-cover) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+
+  ::view-transition-group(post-date),
+  ::view-transition-group(post-organic) {
+    z-index: 20;
+  }
+
+  ::view-transition-group(post-title) {
+    z-index: 30;
+  }
+
+  ::view-transition-group(site-header) {
+    z-index: 100;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-group(page-hero),
+  ::view-transition-group(post-title),
+  ::view-transition-group(post-date),
+  ::view-transition-group(post-organic),
+  ::view-transition-group(about-avatar),
+  ::view-transition-group(about-book-cover) {
+    animation-duration: 0.34s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-group(site-header) {
+    animation-duration: 0.2s;
+    animation-timing-function: ease-out;
+  }
+
+  ::view-transition-old(page-hero),
+  ::view-transition-new(page-hero) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+
+  ::view-transition-old(post-title),
+  ::view-transition-new(post-title) {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(post-title) {
+    animation: 0.2s ease-out both vt-fade-out;
+  }
+
+  ::view-transition-new(post-title) {
+    animation: 0.28s 0.04s ease-out both vt-fade-in;
+  }
+
+  ::view-transition-old(post-date),
+  ::view-transition-new(post-date),
+  ::view-transition-old(post-organic),
+  ::view-transition-new(post-organic) {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-group(post-list) {
+    overflow: clip;
+  }
+
+  html:active-view-transition-type(paginate-next)::view-transition-old(post-list) {
+    animation: 0.26s cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-out-left;
+  }
+
+  html:active-view-transition-type(paginate-next)::view-transition-new(post-list) {
+    animation: 0.3s cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-in-from-right;
+  }
+
+  html:active-view-transition-type(paginate-prev)::view-transition-old(post-list) {
+    animation: 0.26s cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-out-right;
+  }
+
+  html:active-view-transition-type(paginate-prev)::view-transition-new(post-list) {
+    animation: 0.3s cubic-bezier(0.22, 1, 0.36, 1) both vt-slide-in-from-left;
+  }
+
+  html:active-view-transition-type(lang-switch)::view-transition-group(root) {
+    animation-duration: 0.22s;
+  }
+}

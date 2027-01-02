@@ -33,6 +33,7 @@ const URL_REGEX = /https?:\/\/[^\s)]+/g;
 const IMAGE_REGEX = /!\[([^\]]*)\]\(([^\)]+)\)/g;
 const SHORTCODE_REGEX = /{%[\s\S]*?%}/g;
 const HTML_TAG_REGEX = /<[^>]+>/g;
+const ALERT_MARKER_REGEX = /\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION|TL;?DR)\]/gi;
 
 /**
  * Parse frontmatter and content from markdown file
@@ -114,6 +115,14 @@ function preserveContent(text) {
   // Preserve HTML tags
   text = text.replace(HTML_TAG_REGEX, (match) => {
     const placeholder = `__HTML_TAG_${index}__`;
+    preserved.push({ placeholder, content: match });
+    index++;
+    return placeholder;
+  });
+
+  // Preserve alert markers (e.g. [!Note], [!WARNING])
+  text = text.replace(ALERT_MARKER_REGEX, (match) => {
+    const placeholder = `__ALERT_MARKER_${index}__`;
     preserved.push({ placeholder, content: match });
     index++;
     return placeholder;

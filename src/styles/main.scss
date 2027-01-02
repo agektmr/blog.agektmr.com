@@ -5,6 +5,7 @@
 @use "base/breakpoints";
 @use "layout";
 @use "about";
+@use "view-transitions";
 
 h2,h3,h4,h5,h6 {
   margin-top: 3rem;
@@ -62,6 +63,121 @@ h2,h3,h4,h5,h6 {
       margin-bottom: 0 !important;
     }
   }
+}
+
+.markdown-alert,
+.page-content .post .post-content .markdown-alert {
+  --alert-bg: #f4f8fc;
+  --alert-border: #d6e6f5;
+  --alert-accent: #2980b9;
+  --alert-title: #1b5e8a;
+
+  margin-block: 1.75rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.95em;
+  font-style: normal;
+  line-height: 1.7;
+  color: #374151;
+  background-color: var(--alert-bg);
+  border: 1px solid var(--alert-border);
+  border-inline-start: 4px solid var(--alert-accent);
+  border-radius: 6px;
+
+  .markdown-alert-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    font-size: 0.95em;
+    line-height: 1.4;
+    color: var(--alert-title);
+    margin: 0 0 0.5rem 0;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .markdown-alert-icon {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+  }
+
+  p:not(.markdown-alert-title) {
+    margin: 0;
+
+    &:not(:last-child) {
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0.75rem 0;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  a {
+    color: #2980b9;
+    text-decoration: underline;
+
+    &:hover {
+      color: #1a5276;
+    }
+  }
+
+  code {
+    background-color: rgba(0, 0, 0, 0.05);
+    padding: 0.15em 0.35em;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+}
+
+.markdown-alert-note {
+  --alert-bg: #f4f8fc;
+  --alert-border: #d6e6f5;
+  --alert-accent: #2980b9;
+  --alert-title: #1b5e8a;
+}
+
+.markdown-alert-tip {
+  --alert-bg: #f0fdf4;
+  --alert-border: #bbf7d0;
+  --alert-accent: #16a34a;
+  --alert-title: #166534;
+}
+
+.markdown-alert-important {
+  --alert-bg: #faf5ff;
+  --alert-border: #e9d5ff;
+  --alert-accent: #7c3aed;
+  --alert-title: #6b21a8;
+}
+
+.markdown-alert-warning {
+  --alert-bg: #fffbeb;
+  --alert-border: #fde68a;
+  --alert-accent: #d97706;
+  --alert-title: #92400e;
+}
+
+.markdown-alert-caution {
+  --alert-bg: #fef2f2;
+  --alert-border: #fecaca;
+  --alert-accent: #dc2626;
+  --alert-title: #b91c1c;
+}
+
+.markdown-alert-tldr {
+  --alert-bg: #f0fdfa;
+  --alert-border: #99f6e4;
+  --alert-accent: #0d9488;
+  --alert-title: #115e59;
 }
 
 figure {
