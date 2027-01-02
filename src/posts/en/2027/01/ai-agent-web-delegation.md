@@ -3,10 +3,10 @@ layout: post
 lang: en
 title: "AI Agent Authentication and the Web at a Crossroads"
 description: "How core principles for treating AI agents as delegates, emerging standards for API integrations, and Poppy's bridge to existing websites point to where the web diverges next."
-date: 2027-01-01
-organic: 60
+date: 2027-01-02
+organic: 70
 translationOf: /2027/01/ai-agent-web-delegation.html
-translated: 2027-01-01
+translated: 2027-01-02
 translatedManually: true
 image:
   feature: /2027/ai-agent-web-delegation-featured.jpg
