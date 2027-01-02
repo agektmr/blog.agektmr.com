@@ -1,7 +1,7 @@
 ---
 layout: post
 lang: en
-title: "AI Agent Authentication and the Web at a Crossroads"
+title: "AI Agent Identity and the Future of the Web"
 description: "How core principles for treating AI agents as delegates, emerging standards for API integrations, and Poppy's bridge to existing websites point to where the web diverges next."
 date: 2027-01-02
 organic: 70
