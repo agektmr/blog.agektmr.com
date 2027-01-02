@@ -3,8 +3,8 @@ layout: post
 lang: ja
 title: AI エージェント認証から見るウェブの分岐点
 description: AI エージェントを「人間の代理人」として安全に扱うための原則と標準化の現在地、Poppy による既存ウェブとの橋渡しから、これからのウェブの分岐を読み解きます。
-date: 2027-01-01
-organic: 60
+date: 2027-01-02
+organic: 70
 image:
   feature: /2027/ai-agent-web-delegation-featured.jpg
 tags:
