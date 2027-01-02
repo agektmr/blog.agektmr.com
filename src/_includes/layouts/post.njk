@@ -4,7 +4,7 @@ templateClass: tmpl-post
 ---
 <div class="post">
 
-<div class="post-header-container has-cover">
+<div class="post-header-container has-cover"{% if image and image.feature %} data-has-cover="true"{% endif %}>
   {% if image.feature %}
     {% CoverImage site.imagepath + image.feature %}
   {% elif site.cover %}
@@ -20,7 +20,7 @@ templateClass: tmpl-post
 
 <div class="wrapper">
 
-<section class="post-meta">
+<section class="post-meta" id="vt-above-the-fold">
   <div class="meta-badges">
     <span class="meta-pill date-pill"><i class="far fa-calendar-alt"></i> {{ page.date | localeDateString(lang or 'en') }}</span>
     {% if updated %}

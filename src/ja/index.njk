@@ -24,21 +24,31 @@ permalink: "/ja/{% if pagination.pageNumber > 0 %}page/{{ pagination.pageNumber 
 </div>
 
 <div class="wrapper">
-<ul class="post-list">
+<ul class="post-list" id="vt-above-the-fold">
   {% for post in posts %}
-  <li class="post-card">
-    <div class="card-meta">
-      <span class="post-date"><i class="far fa-calendar-alt"></i> {{ post.date | localeDateString('ja') }}</span>
-      {% set organicVal = post.data.organic if post.data.organic is defined else 100 %}
-      <span class="organic-badge" title="AIを使わずに書いた度合い"><i class="fas fa-seedling"></i> {{ organicVal }}% Organic</span>
+  {% set hasCover = post.data.image and post.data.image.feature %}
+  <li class="post-card{% if hasCover %} has-cover{% endif %}" data-post-url="{{ post.url }}"{% if hasCover %} data-has-cover="true"{% endif %}>
+    {% if hasCover %}
+    <a href="{{ post.url }}" class="card-cover-link" tabindex="-1" aria-hidden="true">
+      <div class="card-cover">
+        {% CardCoverImage site.imagepath + post.data.image.feature, loop.first %}
+      </div>
+    </a>
+    {% endif %}
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="post-date"><i class="far fa-calendar-alt"></i> {{ post.date | localeDateString('ja') }}</span>
+        {% set organicVal = post.data.organic if post.data.organic is defined else 100 %}
+        <span class="organic-badge" title="AIを使わずに書いた度合い"><i class="fas fa-seedling"></i> {{ organicVal }}% Organic</span>
+      </div>
+      <h2 class="card-title">
+        <a class="post-link" href="{{ post.url }}">{{ post.data.title }}</a>
+      </h2>
+      <section class="post-excerpt" itemprop="description">
+        {% excerpt post %}
+        <a href="{{ post.url }}" class="readmore">記事を読む <i class="fas fa-arrow-right"></i></a>
+      </section>
     </div>
-    <h2 class="card-title">
-      <a class="post-link" href="{{ post.url }}">{{ post.data.title }}</a>
-    </h2>
-    <section class="post-excerpt" itemprop="description">
-      {% excerpt post %}
-      <a href="{{ post.url }}" class="readmore">記事を読む <i class="fas fa-arrow-right"></i></a>
-    </section>
   </li>
   {% endfor %}
 </ul>
